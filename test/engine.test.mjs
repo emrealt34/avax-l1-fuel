@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { analyzeFleet, buildTopUpPlan, buildDemoCrisisSnapshot } from "../src/engine.mjs";
+import { analyzeFleet, buildTopUpPlan, buildTestSnapshot } from "../src/engine.mjs";
 import { fetchL1Snapshot } from "../src/rpc.mjs";
 import { renderPrometheusMetrics } from "../src/prometheus.mjs";
 import { AlertManager } from "../src/alerts.mjs";
@@ -10,7 +10,7 @@ import { createFuelServer } from "../src/server.mjs";
 const SUBNET = "jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN";
 
 test("Engine calculates 80%/75%/67% quorum collapse & survival curve", () => {
-  const r = analyzeFleet(buildDemoCrisisSnapshot());
+  const r = analyzeFleet(buildTestSnapshot());
   assert.equal(r.isL1, true);
   assert.equal(r.summary.inactiveCount, 1);
   assert.ok(r.summary.quorumHalt75Days > 3.5 && r.summary.quorumHalt75Days < 4.5);
@@ -18,7 +18,7 @@ test("Engine calculates 80%/75%/67% quorum collapse & survival curve", () => {
 });
 
 test("Guardrail top-up planner enforces budget cap", () => {
-  const plan = buildTopUpPlan(analyzeFleet(buildDemoCrisisSnapshot()), { targetDays: 30, triggerBelowDays: 14, maxBudgetAvax: 2.0 });
+  const plan = buildTopUpPlan(analyzeFleet(buildTestSnapshot()), { targetDays: 30, triggerBelowDays: 14, maxBudgetAvax: 2.0 });
   assert.equal(plan.actions.length, 1);
   assert.equal(plan.capReached, true);
 });
@@ -29,7 +29,7 @@ test("Multi-RPC failover falls back to healthy P-Chain endpoint", async () => {
     req.on("end", () => {
       const { method } = JSON.parse(b);
       const result = method === "platform.getValidatorFeeState" ? { price: "512", excess: "0" }
-        : method === "platform.getValidatorFeeConfig" ? { minPrice: "512" } : { validators: buildDemoCrisisSnapshot().validators };
+        : method === "platform.getValidatorFeeConfig" ? { minPrice: "512" } : { validators: buildTestSnapshot().validators };
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
     });
@@ -46,7 +46,7 @@ test("Security: CSP/nosniff/DENY headers, bad network rejection & rate limit", a
   await new Promise((r) => fuel.server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${fuel.server.address().port}`;
   try {
-    const r1 = await fetch(`${base}/api/inspect?network=demo`);
+    const r1 = await fetch(`${base}/`);
     assert.equal(r1.status, 200);
     assert.equal(r1.headers.get("x-frame-options"), "DENY");
     assert.match(r1.headers.get("content-security-policy"), /default-src 'self'/);
@@ -57,7 +57,7 @@ test("Security: CSP/nosniff/DENY headers, bad network rejection & rate limit", a
 });
 
 test("Prometheus emits 0.75 threshold metric & AlertManager deduplicates", () => {
-  const r = analyzeFleet(buildDemoCrisisSnapshot());
+  const r = analyzeFleet(buildTestSnapshot());
   assert.match(renderPrometheusMetrics([r]), /avax_l1_fleet_quorum_halt_seconds\{.*threshold="0\.75".*\}/);
   const am = new AlertManager({ cooldownMinutes: 60, criticalDays: 7 });
   assert.ok(am.evaluate(r, 1_700_000_000_000).some((a) => a.severity === "QUORUM_RISK"));

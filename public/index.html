@@ -57,7 +57,6 @@ tr:hover td{background:rgba(255,255,255,.018)}
     <select id="net">
       <option value="mainnet">Mainnet</option>
       <option value="fuji">Fuji Testnet</option>
-      <option value="demo">Crisis Simulation</option>
     </select>
     <input id="sid" class="mono" type="text" value="jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN" placeholder="Avalanche L1 Subnet ID (CB58)"/>
     <button id="go" class="bw">Inspect</button>
@@ -66,7 +65,6 @@ tr:hover td{background:rgba(255,255,255,.018)}
   <div class="sub">
     <div>
       <button class="tab on" id="tMain">Henesys L1 (Live Mainnet)</button>
-      <button class="tab" id="tDemo">5-Validator Crisis Demo</button>
     </div>
     <span id="meta" class="mono">Ready</span>
   </div>
@@ -213,8 +211,7 @@ async function go() {
 $("go").onclick = go;
 $("sid").onkeydown = (e) => e.key === "Enter" && go();
 $("ml").oninput = (e) => { $("mv").textContent = e.target.value + "x"; if (cur) render(cur, Number(e.target.value)); };
-$("tDemo").onclick = () => { $("tDemo").classList.add("on"); $("tMain").classList.remove("on"); $("net").value = "demo"; go(); };
-$("tMain").onclick = () => { $("tMain").classList.add("on"); $("tDemo").classList.remove("on"); $("net").value = "mainnet"; $("sid").value = "jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN"; go(); };
+$("tMain").onclick = () => { $("tMain").classList.add("on"); $("net").value = "mainnet"; $("sid").value = "jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN"; go(); };
 $("cp").onclick = () => { navigator.clipboard?.writeText($("cli").textContent); $("cp").textContent = "Copied"; setTimeout(() => ($("cp").textContent = "Copy"), 1200); };
 $("jsn").onclick = () => { if (!cur) return; const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(cur, null, 2)], { type: "application/json" })); a.download = "avax-l1-fuel.json"; a.click(); };
 $("csv").onclick = () => { if (!cur) return; const rows = [["status", "nodeID", "validationID", "weightPct", "balanceAvax", "runwayDays", "topUp30dAvax"], ...cur.validators.map((v) => [v.status, v.nodeID, v.validationID, v.weightPct, v.balanceAvax, v.runwayDays ?? "", v.topUp30dAvax])]; const a = el("a"); a.href = URL.createObjectURL(new Blob([rows.map((x) => x.join(",")).join("\n")], { type: "text/csv" })); a.download = "avax-l1-fuel.csv"; a.click(); };

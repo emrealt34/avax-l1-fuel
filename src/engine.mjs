@@ -8,10 +8,11 @@ export const PRESET_L1S = [
 const toBig = (v, fb = 0n) => { try { return v == null || v === "" ? fb : BigInt(v); } catch { return fb; } };
 const rnd = (n, d = 4) => (n == null || !Number.isFinite(n) ? null : Math.round(n * 10 ** d) / 10 ** d);
 
-export function buildDemoCrisisSnapshot() {
+// Realistic 5-validator fleet fixture used by unit tests only (not served by any API).
+export function buildTestSnapshot() {
   return {
-    network: "demo", rpcUsed: "local://crisis-simulation",
-    subnetID: "DemoL1CrisisSimulationSubnet1111111111111111111111",
+    network: "mainnet", rpcUsed: "http://127.0.0.1:0/ext/bc/P",
+    subnetID: "jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN",
     fetchedAt: new Date().toISOString(), feeState: { price: "512", excess: "0" },
     feeConfig: { minPrice: "512", capacity: "20000", target: "10000" },
     validators: [

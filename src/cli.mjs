@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { fetchL1Snapshot } from "./rpc.mjs";
-import { analyzeFleet, buildTopUpPlan, buildDemoCrisisSnapshot, PRESET_L1S } from "./engine.mjs";
+import { analyzeFleet, buildTopUpPlan, PRESET_L1S } from "./engine.mjs";
 import { createFuelServer } from "./server.mjs";
 
 function parseArgs(argv) {
@@ -15,7 +15,6 @@ function parseArgs(argv) {
 }
 
 async function load(pos, f) {
-  if (f.demo) return analyzeFleet(buildDemoCrisisSnapshot());
   return analyzeFleet(await fetchL1Snapshot({ subnetID: pos[0] || process.env.SUBNET_ID || PRESET_L1S[0].subnetID, network: f.fuji ? "fuji" : (f.network || process.env.AVAX_NETWORK || "mainnet"), rpcUrls: f.rpc ? [f.rpc] : [] }));
 }
 

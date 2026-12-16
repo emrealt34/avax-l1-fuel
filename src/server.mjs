@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchL1Snapshot } from "./rpc.mjs";
-import { analyzeFleet, buildTopUpPlan, buildDemoCrisisSnapshot, PRESET_L1S } from "./engine.mjs";
+import { analyzeFleet, buildTopUpPlan, PRESET_L1S } from "./engine.mjs";
 import { renderPrometheusMetrics } from "./prometheus.mjs";
 import { AlertManager } from "./alerts.mjs";
 
@@ -55,7 +55,6 @@ export function createFuelServer(cfg = {}) {
   }
 
   async function inspect(subnetID, net) {
-    if (net === "demo") return analyzeFleet(buildDemoCrisisSnapshot(), { warningDays, criticalDays });
     const k = `${net}:${subnetID}`, c = cache.get(k);
     if (c && Date.now() - c.ts < 15_000) return c.rep;
     if (cache.size >= 100) cache.delete(cache.keys().next().value);
@@ -78,7 +77,7 @@ export function createFuelServer(cfg = {}) {
       if (u.pathname === "/api/health") return sendJson(res, 200, { status: "ok", version: "0.2.0", network, monitoredSubnets: subnetIds, lastPollAt, scrapeErrorCount: latestErrors.length });
       if (u.pathname === "/api/inspect") {
         const net = u.searchParams.get("network") || network;
-        if (!["mainnet", "fuji", "demo"].includes(net)) return sendJson(res, 400, { error: "network must be mainnet, fuji, or demo" });
+        if (!["mainnet", "fuji"].includes(net)) return sendJson(res, 400, { error: "network must be mainnet or fuji" });
         return sendJson(res, 200, await inspect(u.searchParams.get("subnetId") || subnetIds[0], net));
       }
       if (u.pathname === "/api/plan") {
