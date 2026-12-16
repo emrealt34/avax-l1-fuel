@@ -2,21 +2,38 @@
 
 Open-source **ACP-77 Avalanche L1 validator balance watchdog**, weighted quorum collapse simulator (75% AlphaConfidence/K), Prometheus exporter, multi-channel alert bot, and encrypted `platform-cli` top-up planner — with **zero runtime dependencies** (Node.js 18+).
 
-> When validator balances silently hit 0 and active weighted stake falls below AlphaConfidence/K (75%), L1 consensus halts. `avax-l1-fuel` predicts the exact countdown — and gives you the safe refill plan before it happens.
+![avax-l1-fuel Web Console — Live Mainnet Henesys L1](docs/img/1-console-mainnet.png)
 
-## Problem & Differentiation
+*Live Web Console monitoring Henesys L1 on mainnet: real P-Chain balances, runway countdowns, quorum survival curve and ready-to-run top-up commands.*
 
-AvalancheGo exposes **no per-validator ACP-77 P-Chain balance metric**. Builder Hub Validator Alerts only covers Primary Network staking, and Validator Balance / `platform-cli` workflows are manual.
+## Web Console
 
-Under Etna (ACP-77), L1 validators pay a continuous dynamic P-Chain AVAX fee from a prepaid balance. When that balance silently hits zero, the validator goes inactive. If enough weighted stake drops out, active weight falls below the 75% AlphaConfidence/K quorum and the L1 stalls — often with no warning.
+**Live fleet telemetry** — every validator's ACP-77 P-Chain balance, weight, runway countdown and refill floor, refreshed straight from the P-Chain:
 
-`avax-l1-fuel` closes that gap:
+![KPI dashboard — consensus stall countdown, active weighted stake, fee rate, refill floor](docs/img/2-kpis-mainnet.png)
 
-- **Exact quorum stall countdowns** at 80% / 75% / 67% thresholds, plus a weighted survival curve
-- **1x–10x fee surge stress-test** — see how a fee spike compresses runway in real time
-- **Prometheus / Grafana telemetry** for SRE dashboards and alerting rules
-- **Deduplicated Telegram / Discord / Webhook alerts** with severity escalation + cooldown
-- **Zero-hot-key encrypted top-up planner** — generates `platform-cli l1 increase-validator-balance` commands to run locally with your encrypted keystore (Argon2id + AES-256-GCM). No private keys ever touch the browser or server.
+**Crisis simulation** — a built-in 5-validator scenario (INACTIVE / CRITICAL / WARNING / HEALTHY) to see exactly how a fleet dies and how the watchdog reacts:
+
+![5-validator crisis demo with quorum collapse countdown and platform-cli top-up plan](docs/img/3-crisis-demo.png)
+
+**1x–10x fee surge stress-test** — drag the slider and watch runways compress in real time (here at 8x: consensus stall drops from 4.1 days to **12.2 hours**):
+
+![Fee stress test at 8x — consensus stall in 12.2 hours](docs/img/4-fee-stress-8x.png)
+
+**Validator table** — per-validator status, balance, runway bar and 30-day refill, with CSV / JSON export:
+
+![Validator P-Chain balance table with runway bars and top-up actions](docs/img/5-validator-table.png)
+
+## Features
+
+- **Weighted quorum survival engine** — predicts exact countdowns to 80% / 75% (AlphaConfidence/K) / 67% BFT collapse, with a weighted survival curve over time
+- **1x–10x fee surge stress-test** — simulate dynamic ACP-77 fee spikes and see runway compression live
+- **Prometheus exporter** at `/metrics` + ready Grafana dashboard (`grafana/dashboard.json`) + alert rules (`prometheus/alerts.yml`)
+- **Multi-channel alert bot** — Telegram / Discord / generic Webhook, deduplicated with cooldown and severity ranking
+- **Safe top-up planner** — generates `platform-cli l1 increase-validator-balance` commands, budget-capped (`--max-avax`), zero private keys in browser or server
+- **Hardened server** — CSP / `nosniff` / `DENY` headers, rate limiting, CB58 subnet-ID validation, SSRF-safe RPC allowlist, multi-RPC failover
+- **Pure-DOM SRE Web Console** — no framework, no CDN, works offline against `/api`
+- **Zero runtime dependencies** — plain Node.js 18+, Vercel-ready (`api/inspect.js` + `vercel.json`), Docker Compose stack included
 
 ## Quick Start
 
@@ -43,16 +60,6 @@ node src/cli.mjs plan --demo --days 30 --trigger 14 --max-avax 20
 node src/cli.mjs serve --port 8787
 ```
 
-## Features
-
-- Weighted quorum survival engine: predicts exact countdowns to 80% / 75% (AlphaConfidence/K) / 67% BFT collapse
-- 1x–10x fee surge stress-test slider in the Web Console
-- Prometheus exporter at `/metrics` + Grafana dashboard (`grafana/dashboard.json`) + alert rules (`prometheus/alerts.yml`)
-- Deduplicated Telegram / Discord / generic Webhook alerts with cooldown and severity ranking
-- Zero-hot-key encrypted `platform-cli` top-up planner (`platform-cli l1 increase-validator-balance`)
-- Hardened server: CSP / `nosniff` / `DENY`, rate-limit, SSRF RPC allowlist, CB58 validation, multi-RPC failover
-- Zero runtime dependencies (Node.js 18+), Vercel-ready (`api/inspect.js` + `vercel.json`)
-
 ## API
 
 | Endpoint | Description |
@@ -61,6 +68,17 @@ node src/cli.mjs serve --port 8787
 | `GET /api/plan?subnetId=...&targetDays=30&triggerBelowDays=14&maxBudgetAvax=20` | Budget-capped `platform-cli` top-up plan |
 | `GET /api/health` | Health, version, monitored subnets, last poll |
 | `GET /metrics` | Prometheus exposition (`avax_l1_*` metrics) |
+
+## Prometheus Metrics
+
+- `avax_l1_fee_price_navax_per_second`
+- `avax_l1_fleet_active_weight_ratio`
+- `avax_l1_fleet_topup_30d_avax`
+- `avax_l1_fleet_quorum_halt_seconds{threshold="0.80|0.75|0.67"}`
+- `avax_l1_validator_balance_avax`
+- `avax_l1_validator_runway_seconds`
+- `avax_l1_validator_active`
+- `avax_l1_scrape_success`
 
 ## Configuration
 
@@ -83,21 +101,10 @@ DISCORD_WEBHOOK_URL=
 GENERIC_WEBHOOK_URL=
 ```
 
-## Prometheus Metrics
-
-- `avax_l1_fee_price_navax_per_second`
-- `avax_l1_fleet_active_weight_ratio`
-- `avax_l1_fleet_topup_30d_avax`
-- `avax_l1_fleet_quorum_halt_seconds{threshold="0.80|0.75|0.67"}`
-- `avax_l1_validator_balance_avax`
-- `avax_l1_validator_runway_seconds`
-- `avax_l1_validator_active`
-- `avax_l1_scrape_success`
-
 ## Security
 
-- No private keys in browser or server — top-ups are generated as `platform-cli` commands for local execution with an encrypted keystore.
-- Security headers (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), rate limiting, CB58 subnet-ID validation, and a server-side RPC allowlist to prevent SSRF.
+- **No private keys in browser or server** — top-ups are generated as `platform-cli` commands for local execution with an encrypted keystore (Argon2id + AES-256-GCM).
+- Security headers (`Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), rate limiting, CB58 validation, and a server-side RPC allowlist to prevent SSRF.
 - Multi-RPC failover with non-retryable RPC error handling.
 
 ## Project Structure
@@ -113,7 +120,7 @@ src/
 public/index.html # Pure-DOM SRE Web Console (no framework, no CDN)
 api/inspect.js    # Vercel serverless endpoint
 test/engine.test.mjs
-prometheus/  grafana/  Dockerfile  docker-compose.yml
+prometheus/  grafana/  docs/img/  Dockerfile  docker-compose.yml
 ```
 
 ## Roadmap (Team1 Mini Grants)
