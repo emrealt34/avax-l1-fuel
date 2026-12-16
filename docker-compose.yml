@@ -1,0 +1,14 @@
+services:
+  avax-l1-fuel:
+    build: .
+    ports: ["8787:8787"]
+    env_file: [.env.example]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["3000:3000"]

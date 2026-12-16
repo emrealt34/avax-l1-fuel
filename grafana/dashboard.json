@@ -1,0 +1,73 @@
+{
+  "title": "avax-l1-fuel \u2014 ACP-77 Quorum & Validator Fuel",
+  "uid": "avax-l1-fuel",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "75% Quorum Halt (Days)",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "avax_l1_fleet_quorum_halt_seconds{threshold=\"0.75\"} / 86400"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active Weight Ratio",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "avax_l1_fleet_active_weight_ratio"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "30d Top-Up Floor (AVAX)",
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "avax_l1_fleet_topup_30d_avax"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Validator Runway (Days)",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "expr": "avax_l1_validator_runway_seconds / 86400",
+          "legendFormat": "{{node_id}}"
+        }
+      ]
+    }
+  ]
+}
