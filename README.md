@@ -1,4 +1,4 @@
-# avax-l1-fuel
+![avax-l1-fuel](./assets/logo-wordmark.png)
 
 **ACP-77 Avalanche L1 validator balance watchdog** — weighted quorum collapse simulator (75% AlphaConfidence/K), Prometheus exporter, alert bot, and encrypted `platform-cli` top-up planner. Zero runtime dependencies (Node.js 18+).
 
