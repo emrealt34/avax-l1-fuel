@@ -1,6 +1,6 @@
 export const NAVAX_PER_AVAX = 1_000_000_000;
 export const SECONDS_PER_DAY = 86_400;
-export const BUILDER_HUB_URL = "https://build.avax.network/console/layer-1/validator-balance";
+export const BUILDER_HUB_URL = "https://build.avax.network/console/layer-1/l1-validator-balance";
 export const PRESET_L1S = [
   { name: "Henesys L1 (MapleStory)", network: "mainnet", subnetID: "jmLmezoViv3F72XLzpdmSNk3qLEGb72g5EYkp3ij4wHXPF2KN" },
 ];
